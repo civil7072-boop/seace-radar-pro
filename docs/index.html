@@ -194,7 +194,9 @@ async function msgGan(id){const p=P.find(x=>x.id==id),f=await api("/api/perfil")
 const t=`Buenos días${p.gan?", "+p.gan:""}. Soy de ${esc(f.empresa)}, empresa de alquiler de maquinaria pesada en Cusco. Vimos que obtuvieron la Buena Pro de «${p.obj}» (${p.nom}). Contamos con ${esc(Object.keys(f.equipos).join(", "))} disponibles de inmediato, con documentos al día y operadores. ¿Podemos enviarles una cotización para el movimiento de tierras?`;
 $("#g"+id).innerHTML=`<pre id="mg${id}">${t}</pre><button class="btn g" onclick="navigator.clipboard&&navigator.clipboard.writeText($('#mg${id}').textContent).then(()=>toast('Copiado'),()=>toast('No se pudo copiar'))">Copiar mensaje</button>`}
 async function buscar(){if(!sb)return toast("Primero falta configurar Supabase");if(window.busca)return toast("Ya está buscando");const b=$("#bs");b.disabled=true;
-const r=await sb.functions.invoke("buscar",{body:{}});if(r.error||!r.data||!r.data.ok){b.disabled=false;return toast("No se pudo iniciar la búsqueda")}
+let r;try{r=await sb.functions.invoke("buscar",{body:{}})}catch(e){r={error:e}}
+if(r.error||!r.data||!r.data.ok){let det="";try{if(r.error&&r.error.context&&r.error.context.json){const j=await r.error.context.json();det=j.error||j.message||JSON.stringify(j)}}catch(_){}
+det=det||(r.error&&r.error.message)||(r.data&&r.data.error)||"respuesta vacía";b.disabled=false;$("#bn").style.display="block";$("#bn").innerHTML="No se pudo iniciar la búsqueda: <b>"+esc(det)+"</b>";return toast("No se pudo iniciar la búsqueda")}
 window.busca={t:Date.now()};b.textContent="Buscando…";$("#bn").style.display="block";$("#bn").textContent="Buscando en el SEACE. Tarda unos minutos; puedes seguir usando el panel.";window.bp=setInterval(sondeo,5000)}
 async function sondeo(){try{const e=await api("/api/estado");const fin=!e.corriendo&&e.raw&&new Date(e.raw).getTime()>window.busca.t-60000;
 if(fin||Date.now()-window.busca.t>40*60000){clearInterval(window.bp);window.busca=null;$("#bs").disabled=false;$("#bs").textContent="Buscar ahora";$("#bn").style.display="none";await load();render();toast(fin?"Búsqueda terminada":"Tardó demasiado: revisa el Monitor")}else if(view=="mon")rMon()}catch(x){}}
@@ -214,7 +216,9 @@ async function load(){try{const q=await sb.from("ordenes").select("*").order("id
 function login(){$("#nav").innerHTML="";$("#bs").style.display="none";$("#m").innerHTML=`<div class="panel" style="max-width:380px;margin:40px auto"><h2>Entrar</h2><label>Correo</label><input id="le" type="email" autocomplete="username" style="width:100%"><label style="margin-top:10px">Contraseña</label><input id="lp" type="password" autocomplete="current-password" style="width:100%"><br><br><button class="btn" id="lb">Entrar</button><div class="nom" id="lm" style="margin-top:10px"></div></div>`;
 $("#lb").onclick=async()=>{const r=await sb.auth.signInWithPassword({email:$("#le").value.trim(),password:$("#lp").value});if(r.error){$("#lm").textContent="Correo o contraseña incorrectos";return}boot()}}
 async function salir(){await sb.auth.signOut();login()}
-async function boot(){const s=await sb.auth.getSession();if(!s.data.session)return login();$("#bs").style.display="";nav();try{await load()}catch(e){toast("No se pudo cargar los procesos")}render();clearInterval(window.rt);window.rt=setInterval(async()=>{if(view!="radar"||$("#dr").classList.contains("on")||document.activeElement.tagName=="INPUT")return;try{await load();rRadar()}catch(e){}},60000)}
+async function boot(){const s=await sb.auth.getSession();if(!s.data.session)return login();$("#bs").style.display="";nav();try{await load()}catch(e){toast("No se pudo cargar los procesos")}
+try{const pr=await sb.from("perfil").select("id").eq("id",1).maybeSingle();if(!pr.data){$("#bn").style.display="block";$("#bn").innerHTML="Entraste, pero tu correo <b>no está en la tabla «permitidos»</b> de Supabase, por eso no ves datos ni puedes buscar. Agrégalo en Supabase &gt; SQL Editor."}}catch(e){}
+render();clearInterval(window.rt);window.rt=setInterval(async()=>{if(view!="radar"||$("#dr").classList.contains("on")||document.activeElement.tagName=="INPUT")return;try{await load();rRadar()}catch(e){}},60000)}
 $("#dr").onclick=e=>{if(e.target.id=="dr")$("#dr").classList.remove("on")};
 if(CFG_ERR)falla(CFG_ERR);else boot();
 </script></body></html>
