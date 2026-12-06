@@ -62,10 +62,17 @@ label{font-size:13px;color:var(--mu);display:block;margin-bottom:4px}
 <div id="bn" class="nom" style="display:none;padding:6px 16px;background:var(--sf2);text-align:center"></div><nav id="nav"></nav></header>
 <main id="m"></main>
 <div id="dr"><div class="dp" id="dp"></div></div><div class="toast" id="ts"></div>
+<script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-const SB_URL="PEGA_AQUI_TU_PROJECT_URL",SB_KEY="PEGA_AQUI_TU_ANON_KEY";
-const sb=window.supabase.createClient(SB_URL,SB_KEY);
+const SB_URL=window.SB_URL||"",SB_KEY=window.SB_KEY||"";
+let sb=null,CFG_ERR="";
+function falla(t){const m=document.getElementById("m");if(m)m.innerHTML='<div class="panel" style="max-width:600px;margin:30px auto"><h2>Hay un problema</h2><div>'+t+'</div></div>'}
+if(!SB_URL||!SB_KEY||/PEGA_AQUI/.test(SB_URL+SB_KEY))CFG_ERR="Falta poner tus datos de Supabase. Edita el archivo <b>docs/config.js</b> en GitHub y pega tu <b>Project URL</b> y tu clave <b>anon</b> (Supabase &gt; Project Settings &gt; API).";
+else if(!window.supabase)CFG_ERR="No cargó la librería de Supabase. Revisa tu conexión o desactiva el bloqueador de anuncios para esta página.";
+else try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){CFG_ERR="La Project URL o la clave no son válidas: "+String(e.message).replace(/</g,"&lt;")}
+window.addEventListener("error",e=>{if(!CFG_ERR)falla("Error inesperado: "+String(e.message).replace(/</g,"&lt;"))});
+window.addEventListener("unhandledrejection",e=>{if(!CFG_ERR)falla("Error inesperado: "+String((e.reason&&e.reason.message)||e.reason).replace(/</g,"&lt;"))});
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const escL=a=>(Array.isArray(a)?a:[]).map(esc);
 let P=[];
@@ -186,22 +193,22 @@ $("#m").innerHTML=`<div class="nom" style="margin-bottom:12px">Obras ya adjudica
 async function msgGan(id){const p=P.find(x=>x.id==id),f=await api("/api/perfil");
 const t=`Buenos días${p.gan?", "+p.gan:""}. Soy de ${esc(f.empresa)}, empresa de alquiler de maquinaria pesada en Cusco. Vimos que obtuvieron la Buena Pro de «${p.obj}» (${p.nom}). Contamos con ${esc(Object.keys(f.equipos).join(", "))} disponibles de inmediato, con documentos al día y operadores. ¿Podemos enviarles una cotización para el movimiento de tierras?`;
 $("#g"+id).innerHTML=`<pre id="mg${id}">${t}</pre><button class="btn g" onclick="navigator.clipboard&&navigator.clipboard.writeText($('#mg${id}').textContent).then(()=>toast('Copiado'),()=>toast('No se pudo copiar'))">Copiar mensaje</button>`}
-async function buscar(){if(window.bs)return toast("Ya está buscando");const b=$("#bs");b.disabled=true;
+async function buscar(){if(!sb)return toast("Primero falta configurar Supabase");if(window.busca)return toast("Ya está buscando");const b=$("#bs");b.disabled=true;
 const r=await sb.functions.invoke("buscar",{body:{}});if(r.error||!r.data||!r.data.ok){b.disabled=false;return toast("No se pudo iniciar la búsqueda")}
-window.bs={t:Date.now()};b.textContent="Buscando…";$("#bn").style.display="block";$("#bn").textContent="Buscando en el SEACE. Tarda unos minutos; puedes seguir usando el panel.";window.bp=setInterval(sondeo,5000)}
-async function sondeo(){try{const e=await api("/api/estado");const fin=!e.corriendo&&e.raw&&new Date(e.raw).getTime()>window.bs.t-60000;
-if(fin||Date.now()-window.bs.t>40*60000){clearInterval(window.bp);window.bs=null;$("#bs").disabled=false;$("#bs").textContent="Buscar ahora";$("#bn").style.display="none";await load();render();toast(fin?"Búsqueda terminada":"Tardó demasiado: revisa el Monitor")}else if(view=="mon")rMon()}catch(x){}}
+window.busca={t:Date.now()};b.textContent="Buscando…";$("#bn").style.display="block";$("#bn").textContent="Buscando en el SEACE. Tarda unos minutos; puedes seguir usando el panel.";window.bp=setInterval(sondeo,5000)}
+async function sondeo(){try{const e=await api("/api/estado");const fin=!e.corriendo&&e.raw&&new Date(e.raw).getTime()>window.busca.t-60000;
+if(fin||Date.now()-window.busca.t>40*60000){clearInterval(window.bp);window.busca=null;$("#bs").disabled=false;$("#bs").textContent="Buscar ahora";$("#bn").style.display="none";await load();render();toast(fin?"Búsqueda terminada":"Tardó demasiado: revisa el Monitor")}else if(view=="mon")rMon()}catch(x){}}
 function fdate(s){const m=String(s||"").match(/(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);return m?new Date(+m[3],+m[2]-1,+m[1],+(m[4]||23),+(m[5]||59)):null}
 function vencido(s){const d=fdate(s);return !!d&&d<new Date()}
 function urgente(s){const d=fdate(s);return !!d&&d-new Date()<36*3600*1000&&d>new Date()}
 function med(a){a=a.slice().sort((x,y)=>x-y);const n=a.length;return n?(n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2):0}
 function refTarifas(){const g={};(window.ord||[]).filter(o=>o.tarifa&&o.unidad).forEach(o=>{const k=o.maq+"|"+o.unidad;(g[k]=g[k]||[]).push(+o.tarifa)});return Object.entries(g).filter(([k,v])=>v.length>=2).map(([k,v])=>({maq:k.split("|")[0],un:k.split("|")[1],med:med(v),min:Math.min(...v),max:Math.max(...v),n:v.length})).sort((a,b)=>b.n-a.n)}
-function top(a,key,val){const g={};a.forEach(o=>{const k=o[key];if(!k)return;g[k]=g[k]||{n:0,t:0};g[k].n++;g[k].t+=+o[val]||0});return Object.entries(g).sort((x,y)=>y[1].n-x[1].n).slice(0,8)}
+function masFrecuentes(a,key,val){const g={};a.forEach(o=>{const k=o[key];if(!k)return;g[k]=g[k]||{n:0,t:0};g[k].n++;g[k].t+=+o[val]||0});return Object.entries(g).sort((x,y)=>y[1].n-x[1].n).slice(0,8)}
 function rMer(){const o=window.ord||[],R=refTarifas();
 $("#m").innerHTML=!o.length?`<div class="panel">Aún no hay datos de mercado. Se llenan solos con «Buscar ahora» (una vez al día) a partir de los contratos de los procesos adjudicados que lee el radar.</div>`:`<div class="nom" style="margin-bottom:12px">Contratos públicos de alquiler de maquinaria leídos por el radar (${o.length}). Las tarifas son estimaciones: monto dividido entre la cantidad que dice la descripción.</div>
 <div class="two"><div class="panel"><h2>Tarifas de referencia</h2>${R.length?R.map(r=>`<div class="risk"><div><b>${esc(r.maq)}</b> por ${esc(r.un)}: mediana ${money(Math.round(r.med))}<br><span class="nom">rango ${money(Math.round(r.min))} a ${money(Math.round(r.max))} · ${r.n} órdenes</span></div></div>`).join(""):"<div class='nom'>Todavía no hay suficientes órdenes con cantidad en la descripción.</div>"}</div>
-<div class="panel"><h2>Quién contrata más</h2>${top(o,"ent","monto").map(([k,v])=>`<div class="risk"><div>${esc(k)}<br><span class="nom">${v.n} órdenes · ${money(Math.round(v.t))}</span></div></div>`).join("")}</div>
-<div class="panel"><h2>Competencia</h2>${top(o,"proveedor","monto").map(([k,v])=>`<div class="risk"><div>${esc(k)}<br><span class="nom">${v.n} órdenes · ${money(Math.round(v.t))}</span></div></div>`).join("")}</div></div>
+<div class="panel"><h2>Quién contrata más</h2>${masFrecuentes(o,"ent","monto").map(([k,v])=>`<div class="risk"><div>${esc(k)}<br><span class="nom">${v.n} órdenes · ${money(Math.round(v.t))}</span></div></div>`).join("")}</div>
+<div class="panel"><h2>Competencia</h2>${masFrecuentes(o,"proveedor","monto").map(([k,v])=>`<div class="risk"><div>${esc(k)}<br><span class="nom">${v.n} órdenes · ${money(Math.round(v.t))}</span></div></div>`).join("")}</div></div>
 <h4>Últimas órdenes</h4>${o.slice(0,10).map(x=>`<div class="risk"><div>${esc(x.descr)}<br><span class="nom">${esc(x.ent)} · ${esc(x.proveedor||"proveedor no indicado")} · ${money(+x.monto||0)} · ${esc(x.fecha)}</span></div></div>`).join("")}`}
 async function load(){try{const q=await sb.from("ordenes").select("*").order("id",{ascending:false}).limit(500);window.ord=q.data||[]}catch(e){window.ord=[]}P=await api("/api/procesos");P.forEach(p=>{if(p.crm!=null)crm[p.id]=p.crm})}
 function login(){$("#nav").innerHTML="";$("#bs").style.display="none";$("#m").innerHTML=`<div class="panel" style="max-width:380px;margin:40px auto"><h2>Entrar</h2><label>Correo</label><input id="le" type="email" autocomplete="username" style="width:100%"><label style="margin-top:10px">Contraseña</label><input id="lp" type="password" autocomplete="current-password" style="width:100%"><br><br><button class="btn" id="lb">Entrar</button><div class="nom" id="lm" style="margin-top:10px"></div></div>`;
@@ -209,5 +216,5 @@ $("#lb").onclick=async()=>{const r=await sb.auth.signInWithPassword({email:$("#l
 async function salir(){await sb.auth.signOut();login()}
 async function boot(){const s=await sb.auth.getSession();if(!s.data.session)return login();$("#bs").style.display="";nav();try{await load()}catch(e){toast("No se pudo cargar los procesos")}render();clearInterval(window.rt);window.rt=setInterval(async()=>{if(view!="radar"||$("#dr").classList.contains("on")||document.activeElement.tagName=="INPUT")return;try{await load();rRadar()}catch(e){}},60000)}
 $("#dr").onclick=e=>{if(e.target.id=="dr")$("#dr").classList.remove("on")};
-boot();
+if(CFG_ERR)falla(CFG_ERR);else boot();
 </script></body></html>
