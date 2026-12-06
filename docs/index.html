@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="theme-color" content="#0e141c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SEACE Maquinaria Radar Pro</title>
+<style>
+:root{--bg:#0e141c;--sf:#16202c;--sf2:#1d2937;--bd:#2a3a4d;--tx:#eef2f7;--mu:#93a4b8;--ac:#f5b800;--ok:#3ddc97;--wa:#ffb020;--er:#ff5d5d;--ac-tx:#1a1400;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#eef2f7;--sf:#fff;--sf2:#e4ebf3;--bd:#c9d5e2;--tx:#101a26;--mu:#52647a;--ac:#c98f00;--ok:#0a8f5b;--wa:#b36b00;--er:#c62828;--ac-tx:#fff;color-scheme:light}}
+:root[data-theme="dark"]{--bg:#0e141c;--sf:#16202c;--sf2:#1d2937;--bd:#2a3a4d;--tx:#eef2f7;--mu:#93a4b8;--ac:#f5b800;--ok:#3ddc97;--wa:#ffb020;--er:#ff5d5d;--ac-tx:#1a1400;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--sf);border-bottom:1px solid var(--bd)}
+.top{display:flex;align-items:center;gap:12px;padding:12px 16px;max-width:1200px;margin:auto}
+.logo{width:36px;height:36px;border-radius:50%;background:var(--ac);color:var(--ac-tx);display:grid;place-items:center;font-weight:800}
+h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.2px}.sub{font-size:12px;color:var(--mu)}
+nav{display:flex;gap:4px;overflow-x:auto;padding:0 12px;max-width:1200px;margin:auto}
+nav button{background:none;border:0;color:var(--mu);padding:10px 14px;font:inherit;font-weight:600;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+nav button.on{color:var(--tx);border-color:var(--ac)}
+main{max-width:1200px;margin:auto;padding:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.stat{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:12px}.stat b{display:block;font-size:24px}.stat span{color:var(--mu);font-size:13px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+input,select,textarea{background:var(--sf);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:9px 11px;font:inherit;max-width:100%}
+input:focus,select:focus,button:focus-visible,textarea:focus{outline:2px solid var(--ac);outline-offset:1px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:8px;text-align:left;color:inherit;font:inherit}
+.card:hover{border-color:var(--ac)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tag{font-size:12px;border-radius:6px;padding:2px 8px;background:var(--sf2);color:var(--mu);font-weight:600}
+.tag.d{background:rgba(245,184,0,.16);color:var(--ac)}.tag.s{background:rgba(61,220,151,.15);color:var(--ok)}
+.nom{font-size:12px;color:var(--mu)}.ttl{font-weight:600;line-height:1.35}
+.sc{font-weight:800;font-size:20px}.hi{color:var(--ok)}.md{color:var(--wa)}.lo{color:var(--er)}
+.btn{background:var(--ac);color:var(--ac-tx);border:0;border-radius:8px;padding:9px 14px;font:inherit;font-weight:700;cursor:pointer}
+.btn.g{background:var(--sf2);color:var(--tx);border:1px solid var(--bd)}
+.panel{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:14px}
+.kan{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(240px,1fr);gap:12px;overflow-x:auto;padding-bottom:8px}
+.col{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:10px;min-height:200px}
+.col h3{font-size:14px;margin:0 0 10px;display:flex;justify-content:space-between}
+.k{background:var(--sf2);border-radius:8px;padding:10px;margin-bottom:8px;font-size:13px}
+.k .row{margin-top:8px}.k button{font-size:12px;padding:4px 8px}
+#dr{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:20;justify-content:flex-end}
+#dr.on{display:flex}
+.dp{background:var(--bg);width:min(720px,100%);height:100%;overflow-y:auto;padding:16px;padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));border-left:1px solid var(--bd)}
+.ring{--p:80;width:96px;height:96px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--sf2) 0);display:grid;place-items:center;flex:none}
+.ring i{width:74px;height:74px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font:800 24px/1 inherit;font-style:normal}
+ul.ck{list-style:none;padding:0;margin:0}.ck li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--bd)}
+.ck input{accent-color:var(--ac);width:18px;height:18px;flex:none}
+.risk{display:flex;gap:10px;padding:8px 10px;border-radius:8px;margin-bottom:6px;background:var(--sf2);font-size:14px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;margin-top:5px}
+.tl{border-left:2px solid var(--bd);margin-left:6px;padding-left:14px}.tl div{position:relative;padding:4px 0}
+.tl div:before{content:"";position:absolute;left:-21px;top:11px;width:10px;height:10px;border-radius:50%;background:var(--bd)}
+.tl div.done:before{background:var(--ok)}.tl div.now:before{background:var(--ac)}
+pre{background:var(--sf2);padding:12px;border-radius:8px;white-space:pre-wrap;font:13px/1.5 Consolas,monospace;overflow-x:auto}
+.prog{height:10px;background:var(--sf2);border-radius:6px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--ac);transition:width .3s}
+.log{height:220px;overflow-y:auto;background:var(--sf2);border-radius:8px;padding:10px;font:12px/1.6 Consolas,monospace}
+h2{font-size:16px;margin:0 0 10px}h4{margin:16px 0 8px;font-size:14px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+label{font-size:13px;color:var(--mu);display:block;margin-bottom:4px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ac);color:var(--ac-tx);padding:10px 16px;border-radius:8px;font-weight:700;z-index:30;display:none}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+</style></head><body>
+<header><div class="top"><div class="logo">R</div><div><h1>SEACE Maquinaria Radar Pro</h1><div class="sub">Oportunidades para volquetes, retroexcavadoras y movimiento de tierras</div></div><button class="btn" id="bs" style="margin-left:auto" onclick="buscar()">Buscar ahora</button></div>
+<div id="bn" class="nom" style="display:none;padding:6px 16px;background:var(--sf2);text-align:center"></div><nav id="nav"></nav></header>
+<main id="m"></main>
+<div id="dr"><div class="dp" id="dp"></div></div><div class="toast" id="ts"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SB_URL="PEGA_AQUI_TU_PROJECT_URL",SB_KEY="PEGA_AQUI_TU_ANON_KEY";
+const sb=window.supabase.createClient(SB_URL,SB_KEY);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const escL=a=>(Array.isArray(a)?a:[]).map(esc);
+let P=[];
+const ST=["Detectada","Bases revisadas","En cotización","Oferta presentada","Ganada"];
+const crm={};let view="radar",F={q:"",d:"",t:"",s:0,f:""};
+const money=n=>"S/ "+n.toLocaleString("es-PE");
+const cls=s=>s>=75?"hi":s>=50?"md":"lo",col=s=>s>=75?"var(--ok)":s>=50?"var(--wa)":"var(--er)";
+const dc={ok:"var(--ok)",wa:"var(--wa)",er:"var(--er)"};
+const $=s=>document.querySelector(s);
+function toast(t){const e=$("#ts");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",2200)}
+function nav(){const T=[["radar","Radar"],["crm","Seguimiento"],["adj","Buena Pro"],["mer","Mercado"],["tar","Tarifas"],["mon","Monitor"],["perfil","Mi flota"]];
+$("#nav").innerHTML=T.map(t=>`<button class="${view==t[0]?"on":""}" onclick="go('${t[0]}')">${t[1]}</button>`).join("")+'<button onclick="salir()">Salir</button>'}
+function go(v){view=v;nav();render()}
+function render(){({radar:rRadar,crm:rCrm,adj:rAdj,mer:rMer,tar:rTar,mon:rMon,perfil:rPerfil})[view]()}
+function rRadar(){
+const L=P.filter(p=>p.etapa!="adjudicado"&&(!F.q||(p.obj+p.ent+p.nom).toLowerCase().includes(F.q.toLowerCase()))&&(!F.d||p.dep==F.d)&&(!F.t||p.tipo==F.t)&&(!F.f||p.fuente==F.f)&&!(p.fuente=="menor"&&vencido(p.fin))&&p.sc>=F.s).sort((a,b)=>b.sc-a.sc);
+const hot=P.filter(p=>p.sc>75).length,bp=P.filter(p=>p.etapa=="adjudicado").length;
+$("#m").innerHTML=`<div class="stats"><div class="stat"><b>${P.length}</b><span>Procesos detectados</span></div><div class="stat"><b class="hi">${hot}</b><span>Con compatibilidad mayor a 75 %</span></div><div class="stat"><b>${bp}</b><span>Obras con Buena Pro</span></div><div class="stat"><b>${Object.keys(crm).length}</b><span>En seguimiento</span></div></div>
+<div class="bar"><input id="q" placeholder="Buscar entidad, objeto o nomenclatura" value="${F.q}" style="flex:1;min-width:200px">
+<select id="d"><option value="">Todos los departamentos</option><option ${F.d=="Cusco"?"selected":""}>Cusco</option><option ${F.d=="Apurímac"?"selected":""}>Apurímac</option></select>
+<select id="t"><option value="">Directo y subcontrato</option><option value="directo" ${F.t=="directo"?"selected":""}>Radar directo (alquiler)</option><option value="sub" ${F.t=="sub"?"selected":""}>Radar subcontrato</option></select>
+<select id="f"><option value="">Todas las fuentes</option><option value="menor" ${F.f=="menor"?"selected":""}>Compras menores (cotizar ya)</option><option value="seleccion" ${F.f=="seleccion"?"selected":""}>Procesos de selección</option><option value="requerimiento" ${F.f=="requerimiento"?"selected":""}>Alertas tempranas</option></select>
+<select id="s"><option value="0">Cualquier score</option><option value="60" ${F.s==60?"selected":""}>Score 60 % o más</option><option value="75" ${F.s==75?"selected":""}>Score 75 % o más</option></select></div>
+<div class="grid">${L.map(p=>`<button class="card" onclick="open_(${p.id})"><div class="row"><span class="tag ${p.tipo=="directo"?"d":"s"}">${p.fuente=="menor"?"Compra menor · ":p.fuente=="requerimiento"?"Alerta temprana · ":""}${p.tipo=="directo"?"Alquiler directo":"Subcontrato"}${p.rev==0?" · Nuevo":""}${p.leido?"":" · Sin leer bases"}</span><span class="sc ${cls(p.sc)}">${p.sc} %</span></div><div class="ttl">${p.obj}</div><div class="nom">${p.nom} · ${p.ent}</div><div class="row"><b>${money(p.monto)}</b><span class="tag">${p.est}</span></div><div class="nom">${p.prov}, ${p.dep} · ${p.maq}</div><div class="nom">${p.fuente=="menor"?"Cotiza hasta: ":"Fecha clave: "}<span style="${p.fuente=="menor"&&urgente(p.fin)?"color:var(--wa);font-weight:700":""}">${p.fin}</span></div></button>`).join("")||"<p>Aún no hay procesos. Pulsa «Buscar ahora» arriba, o quita un filtro.</p>"}</div>`;
+$("#q").oninput=e=>{F.q=e.target.value;rRadar();$("#q").focus();$("#q").setSelectionRange(F.q.length,F.q.length)};
+$("#d").onchange=e=>{F.d=e.target.value;rRadar()};$("#f").onchange=e=>{F.f=e.target.value;rRadar()};$("#t").onchange=e=>{F.t=e.target.value;rRadar()};$("#s").onchange=e=>{F.s=+e.target.value;rRadar()}}
+function open_(id){const p=P.find(x=>x.id==id);
+if(p.rev==0){p.rev=1;api("/api/rev",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:+id,r:1})})}
+const L=(t,v)=>v?`<div style="margin:6px 0"><span class="nom">${t}</span><br>${v}</div>`:"";
+const op={si:["Sí hay oportunidad","var(--ok)"],quizas:["Puede haber oportunidad, revisa los riesgos","var(--wa)"],no:["No conviene","var(--er)"]}[p.opp];
+const cr=(p.cron&&p.cron.length)?`<div class="tl">${p.cron.map(c=>`<div>${c[0]}: ${c[1]||""}${c[2]?" al "+c[2]:""}</div>`).join("")}</div>`:`<div class="nom">Cronograma pendiente de leer en el SEACE.</div>`;
+$("#dp").innerHTML=`<div class="row"><button class="btn g" onclick="$('#dr').classList.remove('on')">Cerrar</button><span class="tag ${p.tipo=="directo"?"d":"s"}">${p.tipo=="directo"?"Alquiler directo":"Subcontrato"}</span></div>
+<h2 style="margin-top:14px">${p.obj}</h2><div class="nom">${p.nom} · ${p.ent} · ${p.dep}</div>
+<div class="panel row" style="margin-top:14px;justify-content:flex-start;gap:16px"><div class="ring" style="--p:${p.sc};--c:${col(p.sc)}"><i>${p.sc}</i></div><div>${op?`<b style="color:${op[1]}">${op[0]}</b>`:`<b>Bases sin leer</b>`}<div class="nom">${p.motivo||""}</div><div class="nom">Valor referencial ${money(p.monto)} · Equipos: ${p.maq}</div></div></div>
+${p.fuente=="menor"?`<div class="risk"><span class="dot" style="background:var(--wa)"></span>Se cotiza dentro del SEACE (botón Cotizar) y necesitas RNP vigente. Busca ${p.nom} en prod6.seace.gob.pe/buscador-publico</div>`:""}<h4>Qué piden</h4>${L("Resumen",p.res)}${L("Cantidad",p.cantidad)}${L("Lugar de trabajo",p.lugar)}${L("Plazo",p.plazo)}${L("Forma de pago",p.pago)}
+<h4>Requisitos de la maquinaria</h4><ul class="ck">${p.rtm.map(r=>`<li><input type="checkbox"><span>${r}</span></li>`).join("")}</ul>
+${p.personal.length?`<h4>Personal</h4><ul class="ck">${p.personal.map(r=>`<li><input type="checkbox"><span>${r}</span></li>`).join("")}</ul>`:""}
+${p.documentos.length?`<h4>Documentos que debes tener</h4><ul class="ck">${p.documentos.map(r=>`<li><input type="checkbox"><span>${r}</span></li>`).join("")}</ul>`:""}
+<h4>Experiencia y facturación</h4><div>${p.exp}</div>
+<h4>Riesgos</h4>${p.rk.map(r=>`<div class="risk"><span class="dot" style="background:${dc[r[0]]}"></span>${r[1]}</div>`).join("")}
+<h4>Cronograma</h4>${cr}
+${p.docs.length?`<h4>Bases leídas</h4>${p.docs.map(d=>`<div>${d.p?`<a style="color:var(--ac)" href="#" onclick="abrirDoc('${d.p}');return false">${d.n}</a>`:d.n+" (enviado a tu Telegram)"}</div>`).join("")}`:""}
+<div class="row" style="margin-top:18px;justify-content:flex-start;flex-wrap:wrap"><button class="btn" onclick="addCrm(${p.id})">Agregar al seguimiento</button><button class="btn g" onclick="cot(${p.id})">Generar cotización</button><button class="btn g" onclick="obs(${p.id})">Redactar observación</button><button class="btn g" onclick="desc(${p.id})">Descartar</button></div><div id="gen"></div>`;
+$("#dr").classList.add("on")}
+function desc(id){api("/api/rev",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:+id,r:2})});P=P.filter(x=>x.id!=id);$("#dr").classList.remove("on");rRadar();toast("Descartada")}
+function addCrm(id){if(crm[id]==null){crm[id]=0;api("/api/crm",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:+id,stage:0})})}toast("Agregado a Detectada")}
+/*H1*/
+const TAR0={items:[{equipo:"Volquete 15 m³",unidad:"viaje",precio:0},{equipo:"Retroexcavadora",unidad:"hora",precio:0}],moviliz:0,validez:15,pago:"Valorización mensual, a 15 días de la conformidad",combustible:"contratante",operador:"incluido",igv:"incluido"};
+const PLU={hora:"horas",viaje:"viajes","día":"días",mes:"meses"};
+function m2(n){return "S/ "+(+n||0).toLocaleString("es-PE",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function nrm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
+function numES(s){s=String(s);return /^\d{1,3}([.,]\d{3})+$/.test(s)?+s.replace(/[.,]/g,""):+s.replace(",",".")}
+function cantidades(t){const out=[],re=/(\d{1,3}(?:[.,]\d{3})+|\d+(?:[.,]\d+)?)\s*(horas?[- ]?m[aá]quina|horas?|hrs?|viajes?|d[ií]as?|meses|mes)\b/gi;let m;
+while((m=re.exec(t))){const u=nrm(m[2]);out.push({n:numES(m[1]),un:u.startsWith("hora")||u.startsWith("hr")?"hora":u.startsWith("viaj")?"viaje":u.startsWith("dia")?"día":"mes",ctx:nrm(t.slice(Math.max(0,m.index-40),m.index+m[0].length+50))})}return out}
+function tiene(txt,kw){return new RegExp("(^|[^a-z])"+kw+"(es|s)?([^a-z]|$)").test(txt)}
+function itemsPara(p,t){const txt=nrm([p.obj,p.res,p.maq,p.cantidad].join(" ")),ok=t.items.filter(i=>+i.precio>0),hit=ok.filter(i=>tiene(txt,nrm(i.equipo).split(" ")[0]));return hit.length?hit:ok}
+function armarCot(p,f,t){const cs=cantidades([p.cantidad,p.res].join(" "));
+const filas=itemsPara(p,t).map(i=>{const kw=nrm(i.equipo).split(" ")[0],mis=cs.filter(c=>c.un==i.unidad),c=mis.find(c=>tiene(c.ctx,kw))||(mis.length==1?mis[0]:null);return{equipo:i.equipo,un:i.unidad,pu:+i.precio,cant:c?c.n:0,sub:c?c.n*i.precio:0}});
+const mov=+t.moviliz||0,neto=filas.reduce((a,x)=>a+x.sub,0)+mov,igv=t.igv=="incluido"?0:neto*0.18;
+return{f,t,p,filas,mov,completo:filas.length>0&&filas.every(x=>x.cant>0),neto,igv,total:neto+igv,fecha:new Date().toLocaleDateString("es-PE",{day:"numeric",month:"long",year:"numeric"})}}
+function condiciones(c){const{f,t}=c;return["Los precios "+(t.igv=="incluido"?"incluyen":"no incluyen")+" IGV.","Combustible: "+(t.combustible=="incluido"?"incluido en la tarifa.":"a cargo del contratante."),"Operador: "+(t.operador=="incluido"?"incluido.":"a cargo del contratante."),"Forma de pago: "+esc(t.pago)+".","Validez de la oferta: "+(+t.validez||15)+" días calendario.","Contamos con tarjeta de propiedad, SOAT, revisión técnica y póliza TREC vigentes, y emitimos factura electrónica."]}
+function firmaCot(c){const f=c.f;return[f.razon||f.empresa,f.ruc?"RUC "+f.ruc:"",f.tel?"Tel. "+f.tel:"",f.correo||""].filter(Boolean).map(esc)}
+function lineaCot(x){return `${esc(x.equipo)}: ${m2(x.pu)} por ${x.un}`+(x.cant?` × ${x.cant.toLocaleString("es-PE")} ${PLU[x.un]} = ${m2(x.sub)}`:"")}
+function introCot(c){const{f,p}=c;return `${esc(f.razon||f.empresa)}${f.ruc?", con RUC "+esc(f.ruc)+",":""} presenta su cotización para el servicio «${p.obj}»${p.lugar?", en "+p.lugar:""}${p.plazo?", con un plazo de "+p.plazo:""}.`}
+function textoCot(c){const L=["Cusco, "+c.fecha,"","Señores",c.p.ent,"Presente.-","","Ref.: "+c.p.nom,"Asunto: Cotización de alquiler de maquinaria pesada","","De nuestra consideración:","",introCot(c),"","COTIZACIÓN"];
+c.filas.forEach(x=>L.push("- "+lineaCot(x)));if(c.mov>0)L.push("- Movilización y desmovilización: "+m2(c.mov));
+if(c.completo){L.push("","Subtotal: "+m2(c.neto));if(c.igv>0)L.push("IGV (18 %): "+m2(c.igv));L.push("TOTAL: "+m2(c.total))}
+L.push("","CONDICIONES");condiciones(c).forEach(x=>L.push("- "+x));L.push("","Atentamente,","",...firmaCot(c));return L.join("\n")}
+function htmlCot(c){const th="padding:6px 8px;border-bottom:1px solid #999;text-align:left",td="padding:6px 8px;border-bottom:1px solid #ddd";
+const fl=c.filas.map(x=>`<tr><td style="${td}">${esc(x.equipo)}</td><td style="${td}">${x.un}</td><td style="${td};text-align:right">${m2(x.pu)}</td><td style="${td};text-align:right">${x.cant?x.cant.toLocaleString("es-PE"):"—"}</td><td style="${td};text-align:right">${x.cant?m2(x.sub):"—"}</td></tr>`).join("")+(c.mov>0?`<tr><td style="${td}" colspan="4">Movilización y desmovilización</td><td style="${td};text-align:right">${m2(c.mov)}</td></tr>`:"");
+const tot=c.completo?`<tr><td colspan="4" style="text-align:right;padding:6px 8px">Subtotal</td><td style="text-align:right;padding:6px 8px">${m2(c.neto)}</td></tr>${c.igv>0?`<tr><td colspan="4" style="text-align:right;padding:6px 8px">IGV (18 %)</td><td style="text-align:right;padding:6px 8px">${m2(c.igv)}</td></tr>`:""}<tr><td colspan="4" style="text-align:right;padding:6px 8px"><b>TOTAL</b></td><td style="text-align:right;padding:6px 8px"><b>${m2(c.total)}</b></td></tr>`:"";
+const fm=firmaCot(c);
+return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Cotización ${c.p.nom}</title><style>@page{size:A4;margin:22mm}body{font:11pt/1.5 Georgia,serif;color:#111;max-width:720px;margin:auto}h1{font-size:15pt;margin:0}table{border-collapse:collapse;width:100%;margin:12px 0;font-size:10.5pt}.m{border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:18px}</style></head><body><div class="m"><h1>${fm[0]||""}</h1><div>${fm.slice(1).join(" · ")}</div></div><p style="text-align:right">Cusco, ${c.fecha}</p><p>Señores<br><b>${c.p.ent}</b><br>Presente.-</p><p><b>Ref.:</b> ${c.p.nom}<br><b>Asunto:</b> Cotización de alquiler de maquinaria pesada</p><p>De nuestra consideración:</p><p>${introCot(c)}</p><table><thead><tr><th style="${th}">Descripción</th><th style="${th}">Unidad</th><th style="${th};text-align:right">P. unitario</th><th style="${th};text-align:right">Cantidad</th><th style="${th};text-align:right">Subtotal</th></tr></thead><tbody>${fl}${tot}</tbody></table><p><b>Condiciones</b></p><ul>${condiciones(c).map(x=>"<li>"+x+"</li>").join("")}</ul><p>Atentamente,</p><br><br><p style="border-top:1px solid #111;display:inline-block;padding-top:4px">${fm.join("<br>")}</p></body></html>`}
+function avisosMercado(t){return t.items.filter(i=>+i.precio>0).map(i=>{const r=refTarifas().find(r=>tiene(nrm(i.equipo),r.maq)&&r.un==i.unidad);if(!r)return null;const d=(i.precio-r.med)/r.med;return Math.abs(d)>0.3?`${esc(i.equipo)}: tu tarifa está ${Math.round(Math.abs(d)*100)} % ${d>0?"por encima":"por debajo"} de la mediana del mercado (${m2(r.med)} por ${r.un}, ${r.n} órdenes).`:null}).filter(Boolean)}
+/*H2*/
+function pdfCot(){if(!window.cc)return;const w=window.open("","_blank");if(!w)return toast("Permite las ventanas emergentes");w.document.write(htmlCot(window.cc));w.document.close();setTimeout(()=>w.print(),400)}
+async function cot(id){const p=P.find(x=>x.id==id),f=await api("/api/perfil"),t=await api("/api/tarifas");
+if(!t.items.some(i=>+i.precio>0)){$("#gen").innerHTML=`<div class="risk"><span class="dot" style="background:var(--wa)"></span><div>Aún no cargaste tus tarifas. <a href="#" style="color:var(--ac)" onclick="$('#dr').classList.remove('on');go('tar');return false">Cárgalas aquí</a> y la cotización sale completa, con precios, cantidades y total.</div></div>`;return}
+const c=armarCot(p,f,t);window.cc=c;window.ctx={t:textoCot(c),s:"Cotización "+p.nom};
+const av=[...(c.completo?[]:["Las bases no dicen la cantidad de alguna partida: complétala antes de enviar."]),...avisosMercado(t),...(p.fuente=="menor"?["Las compras menores se cotizan dentro del SEACE; usa este texto como apoyo."]:[])];
+$("#gen").innerHTML=`<h4>Cotización</h4><pre id="tx">${window.ctx.t}</pre><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn g" onclick="navigator.clipboard&&navigator.clipboard.writeText($('#tx').textContent).then(()=>toast('Copiado'),()=>toast('No se pudo copiar'))">Copiar</button><button class="btn g" onclick="window.open('https://wa.me/?text='+encodeURIComponent($('#tx').textContent))">WhatsApp</button><button class="btn g" onclick="location.href='mailto:?subject='+encodeURIComponent(window.ctx.s)+'&body='+encodeURIComponent($('#tx').textContent)">Correo</button><button class="btn" onclick="pdfCot()">PDF</button></div>${av.map(x=>`<div class="risk" style="margin-top:8px"><span class="dot" style="background:var(--wa)"></span><div>${x}</div></div>`).join("")}`}
+function refTxt(i){const r=refTarifas().find(r=>tiene(nrm(i.equipo),r.maq)&&r.un==i.unidad);return r?`Mercado: mediana ${m2(r.med)} por ${r.un} (${r.n} órdenes)`:""}
+function filaT(i){return `<div class="k"><div class="two"><div><label>Equipo</label><input class="te" value="${esc(i.equipo)}" style="width:100%"></div><div><label>Cobro por</label><select class="tu">${["hora","viaje","día","mes"].map(u=>`<option ${u==i.unidad?"selected":""}>${u}</option>`).join("")}</select></div><div><label>Precio S/</label><input class="tp" type="number" inputmode="decimal" min="0" step="0.01" value="${+i.precio||""}" style="width:100%"></div></div><div class="nom" style="margin:6px 0">${refTxt(i)}</div><button class="btn g" onclick="this.closest('.k').remove()">Quitar</button></div>`}
+async function rTar(){const t=await api("/api/tarifas"),sel=(id,v,o)=>`<select id="${id}" style="width:100%">${o.map(([a,b])=>`<option value="${a}" ${a==v?"selected":""}>${b}</option>`).join("")}</select>`;
+$("#m").innerHTML=`<div class="panel" style="max-width:720px"><h2>Mis tarifas</h2><div class="nom" style="margin-bottom:10px">Con esto cada cotización sale con precios, cantidades y total. Los precios son tuyos; el sistema solo te muestra cómo se comparan con el mercado.</div><div id="ti">${t.items.map(filaT).join("")}</div><button class="btn g" id="ta">Agregar equipo</button>
+<div class="two" style="margin-top:14px"><div><label>Movilización y desmovilización (S/)</label><input id="tm" type="number" inputmode="decimal" min="0" value="${+t.moviliz||""}" style="width:100%"></div><div><label>Validez de la oferta</label>${sel("tv",+t.validez,[[7,"7 días"],[15,"15 días"],[30,"30 días"]])}</div></div>
+<label style="margin-top:10px">Forma de pago</label><input id="tg" value="${esc(t.pago)}" style="width:100%">
+<div class="two" style="margin-top:10px"><div><label>Combustible</label>${sel("tc",t.combustible,[["contratante","A cargo del contratante"],["incluido","Incluido en mi tarifa"]])}</div><div><label>Operador</label>${sel("to",t.operador,[["incluido","Incluido"],["contratante","A cargo del contratante"]])}</div><div><label>Mis precios</label>${sel("ti2",t.igv,[["incluido","Incluyen IGV"],["adicional","No incluyen IGV (se suma 18 %)"]])}</div></div><br><button class="btn" id="ts2">Guardar tarifas</button></div>`;
+$("#ta").onclick=()=>$("#ti").insertAdjacentHTML("beforeend",filaT({equipo:"",unidad:"hora",precio:0}));
+$("#ts2").onclick=async()=>{const items=[...document.querySelectorAll("#ti .k")].map(k=>({equipo:k.querySelector(".te").value.trim(),unidad:k.querySelector(".tu").value,precio:+k.querySelector(".tp").value||0})).filter(i=>i.equipo);
+try{await api("/api/tarifas",{method:"POST",body:JSON.stringify({items,moviliz:+$("#tm").value||0,validez:+$("#tv").value,pago:$("#tg").value,combustible:$("#tc").value,operador:$("#to").value,igv:$("#ti2").value})});toast("Tarifas guardadas");rTar()}catch(e){toast("No se pudo guardar")}}}
+function obs(id){const p=P.find(x=>x.id==id);$("#gen").innerHTML=`<h4>Consultas y observaciones</h4><pre>${p.obs.length?p.obs.map((o,i)=>"Consulta N.° "+(i+1)+": "+o).join("\n\n"):"No se detectaron requisitos mal planteados en las bases leídas."}</pre>`}
+function rCrm(){$("#m").innerHTML=`<div class="kan">${ST.map((s,i)=>{const it=Object.keys(crm).filter(k=>crm[k]==i);return`<div class="col"><h3>${s}<span class="tag">${it.length}</span></h3>${it.map(k=>{const p=P.find(x=>x.id==k);return`<div class="k"><b>${p.nom}</b><div class="nom">${p.ent}</div><div class="row"><span class="sc ${cls(p.sc)}" style="font-size:14px">${p.sc} %</span><span>${i>0?`<button class="btn g" onclick="mv(${k},-1)">Atrás</button> `:""}${i<4?`<button class="btn" onclick="mv(${k},1)">Avanzar</button>`:""}</span></div></div>`}).join("")||`<div class="nom">Sin procesos. Agrégalos desde el radar.</div>`}</div>`}).join("")}</div>`}
+function mv(k,d){crm[k]+=d;api("/api/crm",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:+k,stage:crm[k]})});rCrm()}
+let mt;
+function limpio(p){const ia=p.ia||{};return {...p,ent:esc(p.ent),obj:esc(p.obj),res:esc(p.res),nom:esc(p.nom),maq:esc(p.maq),fin:esc(p.fin),est:esc(p.est),prov:esc(p.prov),dep:esc(p.dep),monto:+p.monto||0,rk:(p.rk||[]).map(r=>[r[0],esc(r[1])]),leido:!!p.ia,rtm:escL(ia.rtm).length?escL(ia.rtm):["Se confirman en las bases (TDR) del proceso"],exp:esc(ia.experiencia||"Se confirma al leer las bases del proceso."),cantidad:esc(ia.cantidad),lugar:esc(ia.lugar),plazo:esc(ia.plazo),pago:esc(ia.pago),motivo:esc(ia.motivo),cotizacion:esc(ia.cotizacion),opp:ia.oportunidad||"",personal:escL(ia.personal),documentos:escL(ia.documentos),obs:escL(ia.observaciones),cron:(p.cron||[]).map(c=>c.map(esc)),docs:(p.docs||[]).map((d,i)=>({i,n:esc(d.n),p:esc(d.p)})),gan:esc(p.ganador),ganruc:esc(p.ganador_ruc),montoadj:+p.monto_adj||0,fechaadj:esc(p.fecha_adj)}}
+async function api(u,o){const b=o&&o.body?JSON.parse(o.body):null,post=o&&o.method=="POST";let r;
+if(u=="/api/procesos"){r=await sb.from("procesos").select("*").lt("rev",2).order("sc",{ascending:false}).limit(400);if(r.error)throw r.error;return r.data.map(limpio)}
+if(u=="/api/rev"){r=await sb.from("procesos").update({rev:b.r}).eq("id",b.id);if(r.error)throw r.error;return{ok:true}}
+if(u=="/api/crm"){r=await sb.from("procesos").update({crm:b.stage}).eq("id",b.id);if(r.error)throw r.error;return{ok:true}}
+if(u=="/api/perfil"){r=await sb.from("perfil").select("data").eq("id",1).single();if(r.error)throw r.error;const pf=r.data.data;if(!post)return pf;
+pf.empresa=String(b.empresa||pf.empresa).slice(0,80);pf.deptos=b.deptos.slice(0,10);pf.razon=String(b.razon||"").slice(0,120);pf.ruc=String(b.ruc||"").slice(0,15);pf.tel=String(b.tel||"").slice(0,30);pf.correo=String(b.correo||"").slice(0,80);pf.bases=b.bases=="eliminar"?"eliminar":"telegram";pf.rnp=["si","no"].includes(b.rnp)?b.rnp:"";pf.fuentes=b.fuentes||{};const eq={};b.equipos.forEach(k=>eq[k]=(pf.equipos&&pf.equipos[k])||20);pf.equipos=eq;pf.umbral=+b.umbral;
+r=await sb.from("perfil").update({data:pf}).eq("id",1);if(r.error)throw r.error;return{ok:true}}
+if(u=="/api/estado"){r=await sb.from("estado").select("*").eq("id",1).maybeSingle();const d=r.data;return{ultima:d&&d.ultima?new Date(d.ultima).toLocaleString("es-PE"):null,raw:d&&d.ultima,corriendo:!!(d&&d.corriendo)}}
+if(u=="/api/tarifas"){r=await sb.from("perfil").select("data").eq("id",1).single();if(r.error)throw r.error;const pf=r.data.data;if(!post)return pf.tarifario||JSON.parse(JSON.stringify(TAR0));
+const cl=(x,a,b)=>Math.min(b,Math.max(a,+x||0)),en=(x,l,d)=>l.includes(x)?x:d;
+pf.tarifario={items:(b.items||[]).slice(0,20).map(i=>({equipo:String(i.equipo).slice(0,60),unidad:en(i.unidad,["hora","viaje","día","mes"],"hora"),precio:cl(i.precio,0,1e6)})),moviliz:cl(b.moviliz,0,1e7),validez:cl(b.validez,1,180)||15,pago:String(b.pago||"").slice(0,120),combustible:en(b.combustible,["incluido","contratante"],"contratante"),operador:en(b.operador,["incluido","contratante"],"incluido"),igv:en(b.igv,["incluido","adicional"],"incluido")};
+r=await sb.from("perfil").update({data:pf}).eq("id",1);if(r.error)throw r.error;return{ok:true}}
+if(u=="/api/logs"){r=await sb.from("logs").select("ts,msg").order("id",{ascending:false}).limit(60);return(r.data||[]).reverse().map(x=>new Date(x.ts).toLocaleTimeString("es-PE")+"  "+esc(x.msg))}}
+async function abrirDoc(path){const r=await sb.storage.from("bases").createSignedUrl(path,300);if(r.error)return toast("No se pudo abrir el archivo");window.open(r.data.signedUrl,"_blank")}
+async function rMon(){const [e,l]=await Promise.all([api("/api/estado"),api("/api/logs")]);
+$("#m").innerHTML=`<div class="panel"><h2>Monitor de operaciones</h2><div class="nom" style="margin-bottom:10px">El sistema solo busca cuando pulsas "Buscar ahora", desde la nube y sin gastar tu celular. Última búsqueda: ${e.ultima||"aún no"}${e.corriendo?" (buscando ahora)":""}.</div><h4>Registro</h4><div class="log">${l.map(x=>`<div>${x}</div>`).join("")||"Sin registros todavía."}</div></div>`}
+async function rPerfil(){const f=await api("/api/perfil");const v=k=>esc(f[k]||"");
+$("#m").innerHTML=`<div class="panel" style="max-width:640px"><h2>Mi empresa y flota</h2><label>Nombre comercial</label><input id="pe" value="${esc(f.empresa)}" style="width:100%"><label style="margin-top:10px">Razón social</label><input id="pz" value="${v("razon")}" style="width:100%"><div class="two" style="margin-top:10px"><div><label>RUC</label><input id="pr" inputmode="numeric" value="${v("ruc")}" style="width:100%"></div><div><label>Teléfono o WhatsApp</label><input id="pt" value="${v("tel")}" style="width:100%"></div></div><label style="margin-top:10px">Correo para cotizaciones</label><input id="pc" type="email" value="${v("correo")}" style="width:100%"><label style="margin-top:10px">Departamentos prioritarios (separados por coma)</label><input id="pd" value="${esc(f.deptos.join(", "))}" style="width:100%"><label style="margin-top:10px">Equipos que tengo (separados por coma)</label><input id="pq" value="${esc(Object.keys(f.equipos).join(", "))}" style="width:100%"><label style="margin-top:10px">Avisar a Telegram cuando el score sea de</label><select id="pu">${[60,70,75,85].map(n=>`<option ${n==f.umbral?"selected":""} value="${n}">${n} % o más</option>`).join("")}</select><label style="margin-top:10px">Bases y TDR descargados</label><select id="pb"><option value="telegram" ${f.bases!="eliminar"?"selected":""}>Enviar a mi Telegram los de procesos que me interesan y borrar el resto</option><option value="eliminar" ${f.bases=="eliminar"?"selected":""}>Borrar todos (solo queda el análisis)</option></select><label style="margin-top:10px">¿Tienes RNP vigente?</label><select id="pn"><option value="" ${!f.rnp?"selected":""}>No sé</option><option value="si" ${f.rnp=="si"?"selected":""}>Sí, y cubre servicios</option><option value="no" ${f.rnp=="no"?"selected":""}>No</option></select><label style="margin-top:10px">Qué buscar</label><div class="nom">${[["seleccion","Procesos de selección"],["menores","Compras menores (hasta 8 UIT)"],["requerimientos","Alertas tempranas (requerimientos)"],["mercado","Mercado: precios y quién contrata"]].map(([k,t])=>`<div><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" class="fu" data-k="${k}" ${(f.fuentes?f.fuentes[k]!==false:true)?"checked":""}> ${t}</label></div>`).join("")}</div><br><button class="btn" id="pg">Guardar perfil</button><div class="nom" style="margin-top:12px">Los cambios se usan desde la próxima búsqueda.</div></div>`;
+$("#pg").onclick=async()=>{try{await api("/api/perfil",{method:"POST",body:JSON.stringify({empresa:$("#pe").value,razon:$("#pz").value,ruc:$("#pr").value,tel:$("#pt").value,correo:$("#pc").value,deptos:$("#pd").value.split(",").map(x=>x.trim()).filter(Boolean),equipos:$("#pq").value.split(",").map(x=>x.trim()).filter(Boolean),umbral:+$("#pu").value,bases:$("#pb").value,rnp:$("#pn").value,fuentes:Object.fromEntries([...document.querySelectorAll(".fu")].map(c=>[c.dataset.k,c.checked]))})});toast("Perfil guardado")}catch(e){toast("No se pudo guardar")}}}
+function rAdj(){const L=P.filter(p=>p.etapa=="adjudicado");
+$("#m").innerHTML=`<div class="nom" style="margin-bottom:12px">Obras ya adjudicadas en tu zona. El ganador necesita maquinaria: ofrécele la tuya cuanto antes.</div><div class="grid">${L.map(p=>`<div class="card" style="cursor:default"><div class="row"><span class="tag s">Buena Pro</span><span class="sc ${cls(p.sc)}">${p.sc} %</span></div><div class="ttl">${p.obj}</div><div class="nom">${p.nom} · ${p.ent} · ${p.dep}</div><div><b>Ganador:</b> ${p.gan||"no se pudo leer, míralo en el SEACE"}${p.ganruc?" · RUC "+p.ganruc:""}</div><div class="nom">${p.montoadj?"Monto adjudicado "+money(p.montoadj):"Valor referencial "+money(p.monto)}</div><div class="row"><button class="btn" onclick="msgGan(${p.id})">Mensaje para el ganador</button><button class="btn g" onclick="addCrm(${p.id})">Seguir</button></div><div id="g${p.id}"></div></div>`).join("")||"<p>Aún no hay obras adjudicadas en tu zona.</p>"}</div>`}
+async function msgGan(id){const p=P.find(x=>x.id==id),f=await api("/api/perfil");
+const t=`Buenos días${p.gan?", "+p.gan:""}. Soy de ${esc(f.empresa)}, empresa de alquiler de maquinaria pesada en Cusco. Vimos que obtuvieron la Buena Pro de «${p.obj}» (${p.nom}). Contamos con ${esc(Object.keys(f.equipos).join(", "))} disponibles de inmediato, con documentos al día y operadores. ¿Podemos enviarles una cotización para el movimiento de tierras?`;
+$("#g"+id).innerHTML=`<pre id="mg${id}">${t}</pre><button class="btn g" onclick="navigator.clipboard&&navigator.clipboard.writeText($('#mg${id}').textContent).then(()=>toast('Copiado'),()=>toast('No se pudo copiar'))">Copiar mensaje</button>`}
+async function buscar(){if(window.bs)return toast("Ya está buscando");const b=$("#bs");b.disabled=true;
+const r=await sb.functions.invoke("buscar",{body:{}});if(r.error||!r.data||!r.data.ok){b.disabled=false;return toast("No se pudo iniciar la búsqueda")}
+window.bs={t:Date.now()};b.textContent="Buscando…";$("#bn").style.display="block";$("#bn").textContent="Buscando en el SEACE. Tarda unos minutos; puedes seguir usando el panel.";window.bp=setInterval(sondeo,5000)}
+async function sondeo(){try{const e=await api("/api/estado");const fin=!e.corriendo&&e.raw&&new Date(e.raw).getTime()>window.bs.t-60000;
+if(fin||Date.now()-window.bs.t>40*60000){clearInterval(window.bp);window.bs=null;$("#bs").disabled=false;$("#bs").textContent="Buscar ahora";$("#bn").style.display="none";await load();render();toast(fin?"Búsqueda terminada":"Tardó demasiado: revisa el Monitor")}else if(view=="mon")rMon()}catch(x){}}
+function fdate(s){const m=String(s||"").match(/(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);return m?new Date(+m[3],+m[2]-1,+m[1],+(m[4]||23),+(m[5]||59)):null}
+function vencido(s){const d=fdate(s);return !!d&&d<new Date()}
+function urgente(s){const d=fdate(s);return !!d&&d-new Date()<36*3600*1000&&d>new Date()}
+function med(a){a=a.slice().sort((x,y)=>x-y);const n=a.length;return n?(n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2):0}
+function refTarifas(){const g={};(window.ord||[]).filter(o=>o.tarifa&&o.unidad).forEach(o=>{const k=o.maq+"|"+o.unidad;(g[k]=g[k]||[]).push(+o.tarifa)});return Object.entries(g).filter(([k,v])=>v.length>=2).map(([k,v])=>({maq:k.split("|")[0],un:k.split("|")[1],med:med(v),min:Math.min(...v),max:Math.max(...v),n:v.length})).sort((a,b)=>b.n-a.n)}
+function top(a,key,val){const g={};a.forEach(o=>{const k=o[key];if(!k)return;g[k]=g[k]||{n:0,t:0};g[k].n++;g[k].t+=+o[val]||0});return Object.entries(g).sort((x,y)=>y[1].n-x[1].n).slice(0,8)}
+function rMer(){const o=window.ord||[],R=refTarifas();
+$("#m").innerHTML=!o.length?`<div class="panel">Aún no hay datos de mercado. Se llenan solos con «Buscar ahora» (una vez al día) a partir de los contratos de los procesos adjudicados que lee el radar.</div>`:`<div class="nom" style="margin-bottom:12px">Contratos públicos de alquiler de maquinaria leídos por el radar (${o.length}). Las tarifas son estimaciones: monto dividido entre la cantidad que dice la descripción.</div>
+<div class="two"><div class="panel"><h2>Tarifas de referencia</h2>${R.length?R.map(r=>`<div class="risk"><div><b>${esc(r.maq)}</b> por ${esc(r.un)}: mediana ${money(Math.round(r.med))}<br><span class="nom">rango ${money(Math.round(r.min))} a ${money(Math.round(r.max))} · ${r.n} órdenes</span></div></div>`).join(""):"<div class='nom'>Todavía no hay suficientes órdenes con cantidad en la descripción.</div>"}</div>
+<div class="panel"><h2>Quién contrata más</h2>${top(o,"ent","monto").map(([k,v])=>`<div class="risk"><div>${esc(k)}<br><span class="nom">${v.n} órdenes · ${money(Math.round(v.t))}</span></div></div>`).join("")}</div>
+<div class="panel"><h2>Competencia</h2>${top(o,"proveedor","monto").map(([k,v])=>`<div class="risk"><div>${esc(k)}<br><span class="nom">${v.n} órdenes · ${money(Math.round(v.t))}</span></div></div>`).join("")}</div></div>
+<h4>Últimas órdenes</h4>${o.slice(0,10).map(x=>`<div class="risk"><div>${esc(x.descr)}<br><span class="nom">${esc(x.ent)} · ${esc(x.proveedor||"proveedor no indicado")} · ${money(+x.monto||0)} · ${esc(x.fecha)}</span></div></div>`).join("")}`}
+async function load(){try{const q=await sb.from("ordenes").select("*").order("id",{ascending:false}).limit(500);window.ord=q.data||[]}catch(e){window.ord=[]}P=await api("/api/procesos");P.forEach(p=>{if(p.crm!=null)crm[p.id]=p.crm})}
+function login(){$("#nav").innerHTML="";$("#bs").style.display="none";$("#m").innerHTML=`<div class="panel" style="max-width:380px;margin:40px auto"><h2>Entrar</h2><label>Correo</label><input id="le" type="email" autocomplete="username" style="width:100%"><label style="margin-top:10px">Contraseña</label><input id="lp" type="password" autocomplete="current-password" style="width:100%"><br><br><button class="btn" id="lb">Entrar</button><div class="nom" id="lm" style="margin-top:10px"></div></div>`;
+$("#lb").onclick=async()=>{const r=await sb.auth.signInWithPassword({email:$("#le").value.trim(),password:$("#lp").value});if(r.error){$("#lm").textContent="Correo o contraseña incorrectos";return}boot()}}
+async function salir(){await sb.auth.signOut();login()}
+async function boot(){const s=await sb.auth.getSession();if(!s.data.session)return login();$("#bs").style.display="";nav();try{await load()}catch(e){toast("No se pudo cargar los procesos")}render();clearInterval(window.rt);window.rt=setInterval(async()=>{if(view!="radar"||$("#dr").classList.contains("on")||document.activeElement.tagName=="INPUT")return;try{await load();rRadar()}catch(e){}},60000)}
+$("#dr").onclick=e=>{if(e.target.id=="dr")$("#dr").classList.remove("on")};
+boot();
+</script></body></html>

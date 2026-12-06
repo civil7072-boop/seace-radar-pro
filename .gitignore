@@ -1,0 +1,12 @@
+# Nunca subas claves ni datos locales a GitHub (el repositorio es público)
+.env
+worker/.env
+local_db.json
+worker/local_db.json
+debug/
+worker/debug/
+tmp_bases/
+worker/tmp_bases/
+__pycache__/
+*.pdf
+*.bak*
