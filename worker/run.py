@@ -104,6 +104,7 @@ def _registrar_orden(r, dep, gan):
         sb.insertar_orden({"ref": f"CONT|{r['nom']}|{c.get('numero') or i}", "ent": (r.get("ent") or "")[:200], "dep": dep, "proveedor": c["nombre"][:200], "ruc": c.get("ruc"), "monto": monto,
                            "fecha": (c.get("fecha") or r.get("fecha") or "")[:16], "descr": desc[:500], "tarifa": t, "unidad": u, "maq": m.group(0).lower() if m else "maquinaria"})
 def scan():
+    sb.verificar()
     sb.estado(True); sb.limpiar_logs(); sb.compactar()
     try: _scan()
     finally: shutil.rmtree(TMP, ignore_errors=True); sb.estado(False)
