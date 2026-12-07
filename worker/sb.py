@@ -1,10 +1,32 @@
 """Cliente mínimo de Supabase (REST). El worker usa la clave de servicio, que NUNCA va en la página web."""
-import os, httpx, datetime as dt
+import os, re, sys, json, base64, httpx, datetime as dt
 from urllib.parse import quote
-def _u(): return os.environ["SUPABASE_URL"].rstrip("/")
+def _u(): return os.environ["SUPABASE_URL"].strip().rstrip("/")
 def _h(extra=None):
-    k = os.environ["SUPABASE_SERVICE_KEY"]
-    return {"apikey": k, "Authorization": f"Bearer {k}", "Content-Type": "application/json", **(extra or {})}
+    k = os.environ["SUPABASE_SERVICE_KEY"].strip()
+    h = {"apikey": k, "Content-Type": "application/json", **(extra or {})}
+    if not k.startswith("sb_secret_"): h["Authorization"] = f"Bearer {k}"  # las claves nuevas «sb_secret_» van solo en apikey
+    return h
+def _jwt(k):
+    try:
+        p = k.split(".")[1]; return json.loads(base64.urlsafe_b64decode(p + "=" * (-len(p) % 4)))
+    except Exception: return {}
+def verificar():
+    """Comprueba la conexión con Supabase al empezar y, si falla, explica en español qué secreto está mal."""
+    url = os.environ.get("SUPABASE_URL", "").strip(); key = os.environ.get("SUPABASE_SERVICE_KEY", "").strip(); errs = []
+    if not re.match(r"^https://[a-z0-9]+\.supabase\.co/?$", url): errs.append("SUPABASE_URL debe verse así: https://abcdefgh.supabase.co (sin nada después de .co).")
+    if not key: errs.append("Falta el secreto SUPABASE_SERVICE_KEY.")
+    else:
+        p = _jwt(key)
+        if p.get("role") == "anon": errs.append("SUPABASE_SERVICE_KEY tiene la clave «anon» (la pública). Hace falta la clave «service_role».")
+        elif p.get("ref") and url and not url.startswith(f"https://{p['ref']}."): errs.append("SUPABASE_SERVICE_KEY pertenece a otro proyecto de Supabase distinto al de SUPABASE_URL.")
+    if not errs:
+        try:
+            r = httpx.get(f"{_u()}/rest/v1/perfil?id=eq.1&select=id", headers=_h(), timeout=30)
+            if r.status_code >= 400: errs.append(f"Supabase respondió {r.status_code}: {r.text[:200]}. Revisa que SUPABASE_SERVICE_KEY sea la «service_role» completa, sin espacios, y que hayas ejecutado schema.sql.")
+        except Exception as e: errs.append(f"No se pudo conectar con Supabase: {str(e)[:150]}")
+    if errs:
+        print("ERROR DE CONFIGURACIÓN:\n - " + "\n - ".join(errs)); sys.exit(1)
 def _r(m, path, **kw):
     h = _h(kw.pop("h", None)); r = httpx.request(m, f"{_u()}/rest/v1/{path}", headers=h, timeout=40, **kw); r.raise_for_status(); return r
 def perfil():
