@@ -58,7 +58,7 @@ def _dom(pg):
 def buscar(term, paginas=3, headless=True, dump="debug", mostrar=False):
     cap = []; filas = {}
     with sync_playwright() as p:
-        b = p.chromium.launch(headless=headless); pg = b.new_page(viewport={"width": 1400, "height": 1000}); pg.set_default_timeout(25000)
+        import scraper; b, pg = scraper._contexto(p, headless); pg.set_default_timeout(25000)
         def resp(r):
             try:
                 if "json" in (r.headers.get("content-type") or "") and r.request.resource_type in ("xhr", "fetch"): cap.append({"url": r.url, "json": r.json()})
