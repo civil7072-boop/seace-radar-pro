@@ -3,6 +3,12 @@ Prueba: python scraper.py "alquiler de volquete" Cusco   (abre el navegador y gu
 import re, sys, os, time, datetime as dt
 from playwright.sync_api import sync_playwright
 URL = "https://prodapp2.seace.gob.pe/seacebus-uiwd-pub/buscadorPublico/buscadorPublico.xhtml"
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+def _contexto(p, headless=True, **kw):
+    """Navegador que se parece al de una persona en Perú: idioma, zona horaria y firma de Chrome normales."""
+    b = p.chromium.launch(headless=headless, args=["--disable-blink-features=AutomationControlled"])
+    ctx = b.new_context(locale="es-PE", timezone_id="America/Lima", user_agent=UA, viewport={"width": 1500, "height": 1000}, **kw)
+    return b, ctx.new_page()
 TABS = {"sel": ("Buscador de Procedimientos de Selección", "idFormBuscarProceso"),
         "req": ("Difusión de Requerimientos", "idFormbuscarDifusionRequerimientos"),
         "ocos": ("Órdenes de Compra", "idFormbuscarOCOS")}
@@ -172,8 +178,7 @@ def buscar(term, depto, anio, quiero=None, carpeta="tmp_bases", headless=True, p
     Como la ficha reemplaza el listado, antes de abrir cada una se repite la búsqueda y se vuelve a la misma página de resultados."""
     res = []; pendientes = []
     with sync_playwright() as p:
-        b = p.chromium.launch(headless=headless)
-        pg = b.new_page(viewport={"width": 1500, "height": 1000}, accept_downloads=True); pg.set_default_timeout(25000)
+        b, pg = _contexto(p, headless, accept_downloads=True); pg.set_default_timeout(25000)
         try:
             aplicado = _hacer_busqueda(pg, term, depto, anio, dias)
             if not _parse(pg):
@@ -218,7 +223,7 @@ def _otra_pestana(clave, llenar, claves, paginas=3, headless=True, dump="debug")
     """Abre una pestaña, llena su formulario con llenar(pg, F) y devuelve las filas como {encabezado: texto}."""
     res = []; F = TABS[clave][1]
     with sync_playwright() as p:
-        b = p.chromium.launch(headless=headless); pg = b.new_page(viewport={"width": 1500, "height": 1000}); pg.set_default_timeout(25000)
+        b, pg = _contexto(p, headless); pg.set_default_timeout(25000)
         try:
             pg.goto(URL, wait_until="networkidle"); _abrir(pg, clave); llenar(pg, F)
             _boton_buscar(pg).click(); pg.wait_for_load_state("networkidle"); pg.wait_for_timeout(2500)
